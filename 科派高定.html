@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科派木饰面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        .header {
+            background-color: #34495e;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .menu {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #405166;
+            padding: 10px 20px;
+            flex-wrap: wrap;
+        }
+        .menu-left {
+            display: flex;
+            gap: 10px;
+        }
+        .menu-right {
+            display: flex;
+            gap: 10px;
+        }
+        .menu button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            background: white;
+            color: #2c3e50;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .menu button:hover, .menu button.active {
+            background: #1abc9c;
+            color: white;
+        }
+        .admin-controls {
+            display: none;
+            gap: 10px;
+        }
+        .admin-controls.show {
+            display: flex;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+        .sample-card {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .sample-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        .sample-card img {
+            width: 100%;
+            height: 85%;
+            object-fit: cover;
+        }
+        .sample-card .name {
+            height: 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            padding: 5px;
+            text-align: center;
+        }
+
+        .detail {
+            display: flex;
+            gap: 50px;
+            align-items: flex-start;
+            width: 100%;
+        }
+        .detail img {
+            max-width: 100%;
+            width: 65%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            cursor: zoom-in;
+        }
+        .detail-info {
+            flex: 1;
+            font-size: 20px;
+            line-height: 2.8;
+            width: 35%;
+        }
+        .detail-info h2 {
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-size: 32px;
+        }
+        .detail-info img.qrcode {
+            width: 180px;
+            height: 180px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+        }
+        .btn {
+            padding: 12px 24px;
+            margin: 15px 10px 0 0;
+            border: none;
+            border-radius: 4px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-red { background: #e74c3c; }
+        .btn-green { background: #2ecc71; }
+        .btn-orange { background: #f39c12; }
+
+        form {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        input, textarea, button, select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        textarea { resize: vertical; min-height: 120px; }
+
+        /* 后台管理卡片样式 */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .admin-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            transition: 0.2s;
+        }
+        .admin-card:hover {
+            transform: scale(1.02);
+            border-color: #16a085;
+        }
+        .admin-card img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+        }
+        .admin-card .info {
+            padding: 15px;
+        }
+        .admin-card .name {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .admin-card .category-tag {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        /* 删除按钮样式 */
+        .admin-card .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            background: rgba(231,76,60,0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .admin-card .delete-btn:hover {
+            background: #e74c3c;
+        }
+
+        /* 密码弹窗样式 */
+        #passwordModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.7);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+        }
+        .password-box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .password-box h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .password-box input {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .error-tip {
+            color: #e74c3c;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        /* 图片预览层 */
+        #imgPreview {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+        #previewImg {
+            max-width: 95%;
+            max-height: 95%;
+            transition: transform 0.1s ease;
+            object-fit: contain;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+        }
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        科派木饰面
+    </div>
+
+    <div class="menu">
+        <div class="menu-left">
+            <button id="allBtn" class="active" onclick="switchCategory('all'); showPage('home')">全部显示</button>
+            <div id="categoryMenu"></div>
+        </div>
+        <div class="menu-right">
+            <div class="admin-controls" id="adminControls">
+                <button onclick="showPage('add')">添加样板</button>
+                <button onclick="openMenuEdit()">编辑菜单</button>
+            </div>
+            <button id="adminMenuBtn" onclick="checkAdminAccess()">后台管理</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="home" class="page active">
+            <div class="grid" id="sampleGrid"></div>
+        </div>
+
+        <div id="detail" class="page">
+            <div class="detail" id="detailContent"></div>
+            <button onclick="showPage('home')" class="btn">返回首页</button>
+        </div>
+
+        <div id="admin" class="page">
+            <h2>后台管理</h2>
+            <br>
+            <select id="adminCategoryFilter" onchange="renderAdmin()" style="margin-bottom:20px">
+                <option value="all">所有分类</option>
+            </select>
+            <button onclick="showPage('home')" class="btn">返回首页</button>
+            <div class="admin-grid" id="adminGrid"></div>
+        </div>
+
+        <div id="add" class="page">
+            <h2>添加样板</h2>
+            <form id="addForm">
+                <select id="sCategory" required></select>
+                <input type="text" id="sName" placeholder="材料名称" required>
+                <input type="file" id="sImg" accept="image/*" required>
+                <input type="text" id="sSpec" placeholder="规格" required>
+                <textarea id="sCraft" placeholder="工艺说明" required></textarea>
+                <input type="file" id="sQrcode" accept="image/*">
+                <button type="submit" class="btn-green">确认添加</button>
+                <button type="button" onclick="showPage('admin')">返回后台</button>
+                <button type="button" onclick="showPage('home')">返回首页</button>
+            </form>
+        </div>
+
+        <div id="edit" class="page">
+            <h2>编辑样板</h2>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <select id="editCategory" required></select>
+                <input type="text" id="editName" placeholder="材料名称" required>
+                <input type="file" id="editImg" accept="image/*">
+                <input type="text" id="sSpec" placeholder="规格" required>
+                <textarea id="sCraft" placeholder="工艺说明" required></textarea>
+                <input type="file" id="editQrcode" accept="image/*">
+                <button type="submit" class="btn-orange">保存修改</button>
+                <button type="button" onclick="showPage('admin')">返回后台</button>
+                <button type="button" onclick="showPage('home')">返回首页</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 图片预览层 -->
+    <div id="imgPreview" onclick="closePreview()">
+        <img id="previewImg" src="">
+    </div>
+
+    <!-- 密码验证弹窗 -->
+    <div id="passwordModal">
+        <div class="password-box">
+            <h3>管理员密码验证</h3>
+            <div class="error-tip" id="passwordError">密码错误，请重新输入！</div>
+            <input type="password" id="adminPasswordInput" placeholder="请输入管理员密码">
+            <button class="btn" onclick="verifyPassword()">验证并进入</button>
+            <p style="font-size:14px;color:#666;margin-top:10px">输入正确密码后可使用后台管理功能</p>
+        </div>
+    </div>
+
+    <div class="modal" id="menuEditModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom:20px;font-size:24px">菜单管理</h3>
+            <div id="categoryList"></div>
+            <input type="text" id="newCategory" style="margin:15px 0" placeholder="新分类名称">
+            <button onclick="addCategory()" class="btn-green">添加</button>
+            <button onclick="closeMenuEdit()" style="margin-top:20px;width:100%">关闭</button>
+        </div>
+    </div>
+
+<script>
+// ===================== 配置区 =====================
+const ADMIN_PASSWORD = "123456"; // 管理员密码
+const STORAGE_KEY = 'kepai_mushimian';
+const CATEGORY_KEY = 'kepai_categories';
+
+let isAdmin = false;
+let dataList = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let categories = JSON.parse(localStorage.getItem(CATEGORY_KEY)) || ['木饰面', '影木'];
+let currentCategory = 'all';
+let scale = 1;
+
+// ===================== 密码验证 =====================
+function openPasswordModal() {
+    document.getElementById('passwordModal').style.display = 'flex';
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('passwordError').style.display = 'none';
+}
+function verifyPassword() {
+    const pwd = document.getElementById('adminPasswordInput').value.trim();
+    if(pwd === ADMIN_PASSWORD) {
+        isAdmin = true;
+        closePasswordModal();
+        toggleAdmin();
+    } else {
+        document.getElementById('passwordError').style.display = 'block';
+    }
+}
+function closePasswordModal() {
+    document.getElementById('passwordModal').style.display = 'none';
+}
+function checkAdminAccess() {
+    if(!isAdmin) openPasswordModal();
+    else toggleAdmin();
+}
+
+// ===================== 页面切换 =====================
+function switchCategory(cat) {
+    currentCategory = cat;
+    document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+    if(cat === 'all') document.getElementById('allBtn').classList.add('active');
+    renderMenu();
+    showPage('home');
+}
+function toggleAdmin() {
+    const adminArea = document.getElementById('adminControls');
+    adminArea.classList.toggle('show');
+    showPage(adminArea.classList.contains('show') ? 'admin' : 'home');
+}
+function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id === 'home') renderHome();
+    if(id === 'admin') renderAdmin();
+}
+
+// ===================== 数据存储 =====================
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList)); }
+function saveCategories() { localStorage.setItem(CATEGORY_KEY, JSON.stringify(categories)); renderMenu(); }
+
+// ===================== 菜单渲染 =====================
+function renderMenu() {
+    const menu = document.getElementById('categoryMenu');
+    menu.innerHTML = '';
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.innerText = cat;
+        if(cat === currentCategory) btn.classList.add('active');
+        btn.onclick = () => switchCategory(cat);
+        menu.appendChild(btn);
+    });
+    ['sCategory','editCategory','adminCategoryFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.innerHTML = id === 'adminCategoryFilter' ? '<option value="all">所有分类</option>' : '';
+        categories.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.innerText = cat;
+            el.appendChild(opt);
+        });
+    });
+}
+
+// ===================== 菜单管理 =====================
+function openMenuEdit() {
+    if(!isAdmin) { openPasswordModal(); return; }
+    const list = document.getElementById('categoryList');
+    list.innerHTML = '';
+    categories.forEach((cat, idx) => {
+        const item = document.createElement('div');
+        item.className = 'category-item';
+        item.innerHTML = `
+            <input type="text" value="${cat}" onchange="updateCategory(${idx}, this.value)" style="flex:1;padding:8px">
+            <button class="btn-red" onclick="deleteCategory(${idx})">删除</button>
+        `;
+        list.appendChild(item);
+    });
+    document.getElementById('menuEditModal').style.display = 'flex';
+}
+function closeMenuEdit() { document.getElementById('menuEditModal').style.display = 'none'; }
+function updateCategory(idx, val) { if(val.trim()) { categories[idx] = val.trim(); saveCategories(); } }
+function deleteCategory(idx) {
+    if(!confirm('确定删除该分类？')) return;
+    categories.splice(idx,1);
+    saveCategories();
+    openMenuEdit();
+}
+function addCategory() {
+    const val = document.getElementById('newCategory').value.trim();
+    if(!val || categories.includes(val)) return;
+    categories.push(val);
+    document.getElementById('newCategory').value = '';
+    saveCategories();
+    openMenuEdit();
+}
+
+// ===================== 首页渲染 =====================
+function renderHome() {
+    const grid = document.getElementById('sampleGrid');
+    grid.innerHTML = '';
+    const list = currentCategory === 'all' ? dataList : dataList.filter(i=>i.category===currentCategory);
+    list.forEach((item,i)=>{
+        const card = document.createElement('div');
+        card.className = 'sample-card';
+        card.innerHTML = `<img src="${item.img}" onclick="showDetail(${i})"><div class="name">${item.name}</div>`;
+        grid.appendChild(card);
+    });
+}
+
+// ===================== 详情与预览 =====================
+function showDetail(index) {
+    const item = dataList[index];
+    document.getElementById('detailContent').innerHTML = `
+        <img src="${item.img}" onclick="openPreview('${item.img}')">
+        <div class="detail-info">
+            <h2>${item.name}</h2>
+            <p><strong>分类：</strong>${item.category}</p>
+            <p><strong>规格：</strong>${item.spec}</p>
+            <p><strong>工艺：</strong>${item.craft}</p>
+            <img src="${item.qrcode||''}" class="qrcode">
+            <button class="btn" onclick="downloadImg('${item.img}','${item.name}')">下载</button>
+            <button class="btn btn-green" onclick="share()">分享</button>
+        </div>
+    `;
+    showPage('detail');
+}
+function openPreview(src) {
+    document.getElementById('previewImg').src = src;
+    document.getElementById('imgPreview').style.display = 'flex';
+    scale = 1;
+    updateScale();
+}
+function closePreview() {
+    document.getElementById('imgPreview').style.display = 'none';
+}
+function updateScale() {
+    document.getElementById('previewImg').style.transform = `scale(${scale})`;
+}
+document.getElementById('previewImg').addEventListener('wheel', (e) => {
+    e.preventDefault();
+    scale += e.deltaY > 0 ? -0.1 : 0.1;
+    if (scale < 0.3) scale = 0.3;
+    if (scale > 5) scale = 5;
+    updateScale();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if(document.getElementById('imgPreview').style.display === 'flex') closePreview();
+        else if(document.getElementById('passwordModal').style.display === 'flex') closePasswordModal();
+    }
+});
+
+// ===================== 下载分享 =====================
+function downloadImg(url,name){ const a=document.createElement('a');a.href=url;a.download=name+'.png';a.click(); }
+function share(){ if(navigator.share){navigator.share({title:'科派木饰面',text:'优质材料',url:location.href});}else{alert('已复制分享链接');}}
+
+// ===================== 添加样板 =====================
+document.getElementById('addForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdmin) { openPasswordModal(); return; }
+    const c = document.getElementById('sCategory').value;
+    const n = document.getElementById('sName').value;
+    const s = document.getElementById('sSpec').value;
+    const cr = document.getElementById('sCraft').value;
+    const img = document.getElementById('sImg').files[0];
+    const qr = document.getElementById('sQrcode').files[0];
+
+    const r = new FileReader();
+    r.onload = e=>{
+        const imgData = e.target.result;
+        const qrR = new FileReader();
+        qrR.onload = eq=>{
+            dataList.push({category:c,name:n,img:imgData,spec:s,craft:cr,qrcode:eq.target.result});
+            saveData();alert('添加成功');showPage('admin');document.getElementById('addForm').reset();
+        };
+        qrR.readAsDataURL(qr);
+    };
+    r.readAsDataURL(img);
+});
+
+// ===================== 编辑样板 =====================
+function editItem(i){
+    if(!isAdmin) { openPasswordModal(); return; }
+    const item = dataList[i];
+    document.getElementById('editId').value=i;
+    document.getElementById('editCategory').value=item.category;
+    document.getElementById('editName').value=item.name;
+    document.getElementById('sSpec').value=item.spec;
+    document.getElementById('sCraft').value=item.craft;
+    showPage('edit');
+}
+document.getElementById('editForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdmin) { openPasswordModal(); return; }
+    const i = document.getElementById('editId').value;
+    const item = dataList[i];
+    item.category = document.getElementById('editCategory').value;
+    item.name = document.getElementById('editName').value;
+    item.spec = document.getElementById('sSpec').value;
+    item.craft = document.getElementById('sCraft').value;
+
+    const done=()=>{saveData();alert('保存成功');showPage('admin');};
+    const img=document.getElementById('editImg').files[0];
+    const qr=document.getElementById('editQrcode').files[0];
+    if(img){new FileReader().onload=e=>{item.img=e.target.result;if(qr){new FileReader().onload=eq=>{item.qrcode=eq.target.result;done()};qr.readAsDataURL(qr);}else done();};img.readAsDataURL(img);}
+    else{if(qr){new FileReader().onload=eq=>{item.qrcode=eq.target.result;done()};qr.readAsDataURL(qr);}else done();}
+});
+
+// ===================== 删除样板 =====================
+function deleteItem(i){ 
+    if(!isAdmin) { openPasswordModal(); return; }
+    if(!confirm('确定删除该样板？')) return; 
+    dataList.splice(i,1); 
+    saveData(); 
+    renderAdmin(); 
+}
+
+// ===================== 后台渲染 =====================
+function renderAdmin(){
+    if(!isAdmin) { openPasswordModal(); showPage('home'); return; }
+    const f = document.getElementById('adminCategoryFilter').value;
+    const g = document.getElementById('adminGrid');
+    g.innerHTML = '';
+    const list = f==='all' ? dataList : dataList.filter(i=>i.category===f);
+    list.forEach((item,i)=>{
+        const realIdx = dataList.indexOf(item);
+        const card = document.createElement('div');
+        card.className='admin-card';
+        // 点击卡片 = 编辑
+        card.onclick = (e) => {
+            if(e.target.classList.contains('delete-btn')) return;
+            editItem(realIdx);
+        };
+        // 渲染卡片内容
+        card.innerHTML = `
+            <img src="${item.img}">
+            <button class="delete-btn" onclick="deleteItem(${realIdx})">×</button>
+            <div class="info">
+                <div class="category-tag">${item.category}</div>
+                <div class="name">${item.name}</div>
+            </div>
+        `;
+        g.appendChild(card);
+    });
+}
+
+// 初始化
+renderMenu();
+renderHome();
+</script>
+</body>
+</html>
