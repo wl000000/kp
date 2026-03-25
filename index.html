@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 核心：移动端视口配置，禁止缩放，适配设备宽度 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>科派木饰面</title>
     <style>
         * {
@@ -12,6 +15,14 @@
             font-family: "Microsoft YaHei", sans-serif;
         }
 
+        body {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #333;
+            background-color: #f5f5f5;
+            padding-bottom: 20px;
+        }
+
         .header {
             background-color: #34495e;
             color: white;
@@ -19,25 +30,34 @@
             text-align: center;
             font-size: 20px;
             font-weight: bold;
+            width: 100%;
+            position: relative;
         }
+
+        /* 导航菜单 - 响应式核心 */
         .menu {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background-color: #405166;
-            padding: 10px 20px;
+            padding: 10px;
             flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
         }
         .menu-left {
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1;
         }
         .menu-right {
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            align-items: center;
         }
         .menu button {
-            padding: 6px 12px;
+            padding: 8px 12px;
             border: none;
             border-radius: 4px;
             background: white;
@@ -46,6 +66,8 @@
             cursor: pointer;
             transition: 0.2s;
             white-space: nowrap;
+            font-size: 14px;
+            min-height: 40px; /* 触控最小高度 */
         }
         .menu button:hover, .menu button.active {
             background: #1abc9c;
@@ -53,24 +75,32 @@
         }
         .admin-controls {
             display: none;
-            gap: 10px;
+            gap: 8px;
         }
         .admin-controls.show {
             display: flex;
         }
 
         .container {
-            max-width: 1600px;
-            margin: 20px auto;
-            padding: 0 20px;
+            max-width: 100%;
+            margin: 15px auto;
+            padding: 0 10px;
+            width: 100%;
         }
-        .page { display: none; }
-        .page.active { display: block; }
+        .page { 
+            display: none; 
+            width: 100%;
+        }
+        .page.active { 
+            display: block; 
+        }
 
+        /* 卡片网格 - 移动端优先：手机2列，平板3列，电脑5列 */
         .grid {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
         }
         .sample-card {
             width: 100%;
@@ -80,10 +110,11 @@
             overflow: hidden;
             cursor: pointer;
             transition: 0.2s;
+            background: white;
         }
         .sample-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
         }
         .sample-card img {
             width: 100%;
@@ -98,74 +129,93 @@
             font-weight: bold;
             padding: 5px;
             text-align: center;
+            font-size: 14px;
         }
 
+        /* 详情页 - 移动端垂直布局 */
         .detail {
             display: flex;
-            gap: 50px;
-            align-items: flex-start;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
             width: 100%;
         }
         .detail img {
             max-width: 100%;
-            width: 65%;
+            width: 100%;
             height: auto;
             border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
             cursor: zoom-in;
         }
         .detail-info {
-            flex: 1;
-            font-size: 20px;
-            line-height: 2.8;
-            width: 35%;
+            width: 100%;
+            font-size: 18px;
+            line-height: 2;
         }
         .detail-info h2 {
-            margin-bottom: 25px;
+            margin-bottom: 15px;
             color: #2c3e50;
-            font-size: 32px;
+            font-size: 24px;
+            text-align: center;
         }
         .detail-info img.qrcode {
-            width: 180px;
-            height: 180px;
-            margin: 20px 0;
+            width: 120px;
+            height: 120px;
+            margin: 15px auto;
             border: 1px solid #ddd;
+            display: block;
         }
+
+        /* 按钮 - 移动端触控优化 */
         .btn {
-            padding: 12px 24px;
-            margin: 15px 10px 0 0;
+            padding: 12px 16px;
+            margin: 10px 5px 10px 0;
             border: none;
             border-radius: 4px;
             background: #3498db;
             color: white;
             cursor: pointer;
             font-size: 16px;
+            min-height: 48px; /* 符合移动端触控标准 */
+            width: 48%;
+            max-width: 200px;
         }
         .btn-red { background: #e74c3c; }
         .btn-green { background: #2ecc71; }
         .btn-orange { background: #f39c12; }
 
         form {
-            max-width: 700px;
+            max-width: 100%;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
         }
         input, textarea, button, select {
             padding: 12px;
             border: 1px solid #ddd;
             border-radius: 4px;
             font-size: 16px;
+            width: 100%;
+            min-height: 48px;
         }
-        textarea { resize: vertical; min-height: 120px; }
+        textarea { 
+            resize: vertical; 
+            min-height: 100px; 
+        }
 
-        /* 后台管理卡片样式 */
+        /* 后台卡片 - 移动端单列 */
         .admin-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 15px;
             margin-top: 20px;
+            width: 100%;
         }
         .admin-card {
             border: 1px solid #ddd;
@@ -173,8 +223,9 @@
             overflow: hidden;
             position: relative;
             transition: 0.2s;
+            background: white;
         }
-        .admin-card:hover {
+        .admin-card:hover{
             transform: scale(1.02);
             border-color: #16a085;
         }
@@ -196,30 +247,26 @@
             color: #666;
             margin-bottom: 10px;
         }
-        /* 删除按钮样式 */
         .admin-card .delete-btn {
             position: absolute;
             top: 10px;
             right: 10px;
-            width: 28px;
-            height: 28px;
+            width: 36px;
+            height: 36px;
             background: rgba(231,76,60,0.9);
             color: white;
             border: none;
             border-radius: 50%;
-            font-size: 16px;
+            font-size: 18px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 10;
         }
-        .admin-card .delete-btn:hover {
-            background: #e74c3c;
-        }
 
-        /* 密码弹窗样式 */
-        #passwordModal {
+        /* 密码弹窗 & 图片预览 - 移动端适配 */
+        #passwordModal, #imgPreview {
             display: none;
             position: fixed;
             top: 0;
@@ -230,41 +277,35 @@
             z-index: 99999;
             justify-content: center;
             align-items: center;
+            padding: 15px;
         }
         .password-box {
             background: white;
-            padding: 30px;
+            padding: 25px;
             border-radius: 8px;
-            width: 90%;
+            width: 100%;
             max-width: 400px;
-            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
         }
         .password-box h3 {
             margin-bottom: 20px;
             color: #2c3e50;
+            text-align: center;
+            font-size: 22px;
         }
         .password-box input {
-            width: 100%;
             margin-bottom: 15px;
         }
         .error-tip {
             color: #e74c3c;
             margin-bottom: 10px;
             display: none;
+            text-align: center;
         }
 
-        /* 图片预览层 */
         #imgPreview {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
+            background: rgba(0, 0, 0, 0.95);
             cursor: zoom-out;
         }
         #previewImg {
@@ -279,25 +320,86 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
+            width: 100vw;
+            height: 100vh;
             background: rgba(0,0,0,0.5);
-            z-index: 999;
+            z-index: 9999;
             justify-content: center;
             align-items: center;
+            padding: 15px;
         }
         .modal-content {
             background: white;
-            padding: 40px;
+            padding: 25px;
             border-radius: 8px;
-            width: 90%;
-            max-width: 600px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
         }
         .category-item {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 10px;
             margin: 10px 0;
+            width: 100%;
+        }
+        .category-item input {
+            flex: 1;
+            min-height: 40px;
+        }
+
+        /* ===================== 响应式断点适配 ===================== */
+        /* 平板端（≥768px）：3列网格，水平详情页 */
+        @media screen and (min-width: 768px) {
+            .menu {
+                padding: 12px 20px;
+                flex-wrap: nowrap;
+            }
+            .menu-left, .menu-right {
+                flex-wrap: nowrap;
+            }
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .detail {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            .detail img {
+                width: 65%;
+            }
+            .detail-info {
+                width: 35%;
+            }
+            .admin-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        /* 桌面端（≥1200px）：5列网格，完整布局 */
+        @media screen and (min-width: 1200px) {
+            .container {
+                max-width: 1200px;
+                margin: 20px auto;
+            }
+            .grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 20px;
+            }
+            .admin-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+            .menu {
+                padding: 10px 20px;
+            }
+            .menu button {
+                padding: 6px 12px;
+            }
         }
     </style>
 </head>
@@ -331,17 +433,16 @@
         </div>
 
         <div id="admin" class="page">
-            <h2>后台管理</h2>
-            <br>
-            <select id="adminCategoryFilter" onchange="renderAdmin()" style="margin-bottom:20px">
+            <h2 style="text-align:center;margin-bottom:15px;font-size:24px">后台管理</h2>
+            <select id="adminCategoryFilter" onchange="renderAdmin()" style="margin-bottom:15px;padding:10px;font-size:16px;">
                 <option value="all">所有分类</option>
             </select>
-            <button onclick="showPage('home')" class="btn">返回首页</button>
+            <button onclick="showPage('home')" class="btn btn-red">返回首页</button>
             <div class="admin-grid" id="adminGrid"></div>
         </div>
 
         <div id="add" class="page">
-            <h2>添加样板</h2>
+            <h2 style="text-align:center;margin-bottom:15px;font-size:24px">添加样板</h2>
             <form id="addForm">
                 <select id="sCategory" required></select>
                 <input type="text" id="sName" placeholder="材料名称" required>
@@ -350,13 +451,12 @@
                 <textarea id="sCraft" placeholder="工艺说明" required></textarea>
                 <input type="file" id="sQrcode" accept="image/*">
                 <button type="submit" class="btn-green">确认添加</button>
-                <button type="button" onclick="showPage('admin')">返回后台</button>
-                <button type="button" onclick="showPage('home')">返回首页</button>
+                <button type="button" onclick="showPage('admin')" class="btn">返回后台</button>
             </form>
         </div>
 
         <div id="edit" class="page">
-            <h2>编辑样板</h2>
+            <h2 style="text-align:center;margin-bottom:15px;font-size:24px">编辑样板</h2>
             <form id="editForm">
                 <input type="hidden" id="editId">
                 <select id="editCategory" required></select>
@@ -366,8 +466,7 @@
                 <textarea id="sCraft" placeholder="工艺说明" required></textarea>
                 <input type="file" id="editQrcode" accept="image/*">
                 <button type="submit" class="btn-orange">保存修改</button>
-                <button type="button" onclick="showPage('admin')">返回后台</button>
-                <button type="button" onclick="showPage('home')">返回首页</button>
+                <button type="button" onclick="showPage('admin')" class="btn">返回后台</button>
             </form>
         </div>
     </div>
@@ -384,17 +483,17 @@
             <div class="error-tip" id="passwordError">密码错误，请重新输入！</div>
             <input type="password" id="adminPasswordInput" placeholder="请输入管理员密码">
             <button class="btn" onclick="verifyPassword()">验证并进入</button>
-            <p style="font-size:14px;color:#666;margin-top:10px">输入正确密码后可使用后台管理功能</p>
+            <p style="font-size:14px;color:#666;margin-top:10px;text-align:center;">输入正确密码后可使用后台管理功能</p>
         </div>
     </div>
 
     <div class="modal" id="menuEditModal">
         <div class="modal-content">
-            <h3 style="margin-bottom:20px;font-size:24px">菜单管理</h3>
+            <h3 style="margin-bottom:20px;text-align:center;font-size:22px;">菜单管理</h3>
             <div id="categoryList"></div>
-            <input type="text" id="newCategory" style="margin:15px 0" placeholder="新分类名称">
+            <input type="text" id="newCategory" style="margin:15px 0;padding:10px;" placeholder="新分类名称">
             <button onclick="addCategory()" class="btn-green">添加</button>
-            <button onclick="closeMenuEdit()" style="margin-top:20px;width:100%">关闭</button>
+            <button onclick="closeMenuEdit()" style="margin-top:20px;width:100%;">关闭</button>
         </div>
     </div>
 
@@ -491,8 +590,8 @@ function openMenuEdit() {
         const item = document.createElement('div');
         item.className = 'category-item';
         item.innerHTML = `
-            <input type="text" value="${cat}" onchange="updateCategory(${idx}, this.value)" style="flex:1;padding:8px">
-            <button class="btn-red" onclick="deleteCategory(${idx})">删除</button>
+            <input type="text" value="${cat}" onchange="updateCategory(${idx}, this.value)">
+            <button class="btn btn-red" onclick="deleteCategory(${idx})">删除</button>
         `;
         list.appendChild(item);
     });
@@ -557,13 +656,14 @@ function closePreview() {
 function updateScale() {
     document.getElementById('previewImg').style.transform = `scale(${scale})`;
 }
+// 滚轮/触摸缩放
 document.getElementById('previewImg').addEventListener('wheel', (e) => {
     e.preventDefault();
     scale += e.deltaY > 0 ? -0.1 : 0.1;
-    if (scale < 0.3) scale = 0.3;
-    if (scale > 5) scale = 5;
+    scale = Math.max(0.3, Math.min(5, scale));
     updateScale();
 });
+// 键盘关闭
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         if(document.getElementById('imgPreview').style.display === 'flex') closePreview();
@@ -575,7 +675,7 @@ document.addEventListener('keydown', (e) => {
 function downloadImg(url,name){ const a=document.createElement('a');a.href=url;a.download=name+'.png';a.click(); }
 function share(){ if(navigator.share){navigator.share({title:'科派木饰面',text:'优质材料',url:location.href});}else{alert('已复制分享链接');}}
 
-// ===================== 添加样板 =====================
+// ===================== 数据操作 =====================
 document.getElementById('addForm').addEventListener('submit',e=>{
     e.preventDefault();
     if(!isAdmin) { openPasswordModal(); return; }
@@ -599,7 +699,6 @@ document.getElementById('addForm').addEventListener('submit',e=>{
     r.readAsDataURL(img);
 });
 
-// ===================== 编辑样板 =====================
 function editItem(i){
     if(!isAdmin) { openPasswordModal(); return; }
     const item = dataList[i];
@@ -610,6 +709,7 @@ function editItem(i){
     document.getElementById('sCraft').value=item.craft;
     showPage('edit');
 }
+
 document.getElementById('editForm').addEventListener('submit',e=>{
     e.preventDefault();
     if(!isAdmin) { openPasswordModal(); return; }
@@ -627,7 +727,6 @@ document.getElementById('editForm').addEventListener('submit',e=>{
     else{if(qr){new FileReader().onload=eq=>{item.qrcode=eq.target.result;done()};qr.readAsDataURL(qr);}else done();}
 });
 
-// ===================== 删除样板 =====================
 function deleteItem(i){ 
     if(!isAdmin) { openPasswordModal(); return; }
     if(!confirm('确定删除该样板？')) return; 
@@ -647,12 +746,10 @@ function renderAdmin(){
         const realIdx = dataList.indexOf(item);
         const card = document.createElement('div');
         card.className='admin-card';
-        // 点击卡片 = 编辑
         card.onclick = (e) => {
             if(e.target.classList.contains('delete-btn')) return;
             editItem(realIdx);
         };
-        // 渲染卡片内容
         card.innerHTML = `
             <img src="${item.img}">
             <button class="delete-btn" onclick="deleteItem(${realIdx})">×</button>
